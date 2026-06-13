@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>catus</title>
+    <link rel="shortcut icon" href="clus.png" type="image/x-icon">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.0.0/p5.js"></script>
+    <script src="p5.play.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.1.9/addons/p5.sound.min.js"></script>
+    <style>
+        body{overflow: hidden;margin: 0;background: #000000;}
+    </style>
+</head>
+<body>
+    <script>
+        function preload(){ 
+            pt=loadAnimation("pt1.png","pt2.png","pt3.png","pt4.png","pt5.png");
+            jump =loadSound("jump.mp3");
+            die = loadSound("die.mp3");
+            clus=loadAnimation("clus.png");
+        }
+        function setup() {
+            canvas = createCanvas(600, 300);
+            canvas.center();
+            bang = createSprite(100, 50, 20, 20);
+            bang.addAnimation("walking", clus);
+            bang.scale = 0.13;
+            wall = createEdgeSprites();
+            bang.onfloor = true;
+            floor = createSprite(300, 280, 600, 2);
+            cacotus = createGroup()
+            suerte = round(random(50,70))
+            bang.debug = false;
+            puntos = 0;
+            reincord=localStorage.getItem("reinqueta") 
+        }
+        function crearCatus(){
+            catus = createSprite(550+random(-10, 100), 249, 20, 60);
+            catus.shapeColor = "green";
+            catus.addAnimation("fly", pt);
+            catus.velocity.x = -8;
+            cacotus.add(catus)
+            catus.debug = false;    
+        }
+        
+        function draw() {
+            background(200);
+            if(frameCount % suerte == 0){
+                crearCatus();
+            suerte = round(random(50,70))
+            }
+            fill("black");
+            text("puntos: "+puntos,500,100);
+            text("record: "+reincord,500,120);
+            bang.velocity.y +=1.5;
+            bang.collide(floor,()=>{bang.onfloor = true})
+            bang.overlap(cacotus,reiniciar);
+            wall[0].overlap(cacotus,cd)
+            if(bang.isTouching(wall[0])){
+                bang.x = 570;
+            }
+             if(bang.isTouching(wall[1])){
+                bang.x = 21;
+            }
+             /*if(bang.isTouching(wall[2])){
+                bang.y = 570;
+            }
+             if(bang.isTouching(wall[3])){   
+                bang.y = 21;
+            }*/
+             if(keyDown(" ") && bang.onfloor){
+                jump.play();
+                bang.velocity.y = -20;
+                bang.onfloor = false;
+            }
+            drawSprites();
+        }
+        function reiniciar(bang, catus){
+            if(puntos > reincord){
+                localStorage.setItem("reinqueta", puntos)
+            }
+            die.play();
+            bang.destroy()
+            setTimeout(() => {
+                window.location.reload()
+            }, 500);
+            
+        }
+        function cd(wall, catus){
+            puntos += 1;
+            catus.destroy();
+            
+        }
+    </script>
+</body>
+</html>
